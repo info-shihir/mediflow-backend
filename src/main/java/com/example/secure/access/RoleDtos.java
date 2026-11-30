@@ -12,7 +12,7 @@ public final class RoleDtos {
     public record PermissionView(String name, String description) {}
 
     public record CreateRole(
-        @NotBlank @Pattern(regexp = "[A-Z][A-Z_]{1,49}") String name,
+        @NotBlank @Pattern(regexp = "[A-Z][A-Z0-9_]{1,49}") String name,
         Set<@NotBlank String> permissions) {}
 
     public record SetPermissions(Set<@NotBlank String> permissions) {}

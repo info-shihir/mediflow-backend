@@ -1,11 +1,12 @@
 package com.example.secure.order;
 
 import com.example.secure.access.OwnedResourcePolicy;
+import com.example.secure.order.entity.Order;
+import com.example.secure.order.repository.OrderRepository;
 import java.io.Serializable;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** The whole instance-level rule set for orders: "say who the owner is". */
 @Component
 class OrderPolicy extends OwnedResourcePolicy {
 
@@ -16,7 +17,9 @@ class OrderPolicy extends OwnedResourcePolicy {
     }
 
     @Override
-    public String type() { return "Order"; }
+    public String type() {
+        return "Order";
+    }
 
     @Override
     protected Optional<String> ownerOf(Serializable id) {

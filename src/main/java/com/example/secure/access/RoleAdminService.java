@@ -12,11 +12,13 @@ import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class RoleAdminService {
 
     private static final String PROTECTED_ROLE = "ADMIN";
@@ -25,14 +27,6 @@ public class RoleAdminService {
     private final PermissionRepository permissions;
     private final ApplicationEventPublisher events;
     private final AuditService audit;
-
-    RoleAdminService(RoleRepository roles, PermissionRepository permissions,
-                     ApplicationEventPublisher events, AuditService audit) {
-        this.roles = roles;
-        this.permissions = permissions;
-        this.events = events;
-        this.audit = audit;
-    }
 
     @Transactional(readOnly = true)
     public List<RoleView> listRoles() {

@@ -2,6 +2,7 @@ package com.example.secure.shared;
 
 import com.example.secure.audit.AuditService;
 import com.example.secure.audit.AuditType;
+import com.example.secure.common.exception.UserInformException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +36,11 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         String who = request.getUserPrincipal() != null ? request.getUserPrincipal().getName() : "anonymous";
         audit.record(AuditType.ACCESS_DENIED, who, request.getMethod() + " " + request.getRequestURI());
         return problem(HttpStatus.FORBIDDEN, "Access denied");
+    }
+
+    @ExceptionHandler(UserInformException.class)
+    ProblemDetail userInform(UserInformException e) {
+        return problem(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler(Errors.NotFound.class)

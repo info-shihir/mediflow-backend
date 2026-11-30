@@ -33,6 +33,15 @@ public class AuditService {
             new AuditView(e.getId(), e.getOccurredAt(), e.getType(), e.getPrincipal(), e.getIp(), e.getDetail()));
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<AuditView> recentForPrincipal(String principal, int limit) {
+        return events.findByPrincipalIgnoreCaseOrderByOccurredAtDesc(
+                principal, org.springframework.data.domain.PageRequest.of(0, Math.max(1, limit)))
+            .stream()
+            .map(e -> new AuditView(e.getId(), e.getOccurredAt(), e.getType(), e.getPrincipal(), e.getIp(), e.getDetail()))
+            .toList();
+    }
+
     private static String currentIp() {
         return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a
             ? a.getRequest().getRemoteAddr() : null;

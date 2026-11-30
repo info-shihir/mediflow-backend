@@ -31,8 +31,8 @@ server:
       cookie:
         name: SESSION
         http-only: true
-        secure: ${COOKIE_SECURE:true}  # set COOKIE_SECURE=false only for plain-http local dev
-        same-site: strict
+        secure: ${COOKIE_SECURE:false}  # set COOKIE_SECURE=true behind HTTPS in production
+        same-site: lax                 # lax works with same-origin proxy; use strict + HTTPS in prod
   error:
     include-message: never
     include-stacktrace: never
@@ -54,3 +54,4 @@ app:
     bootstrap:
       admin-username: admin
       admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:mediflow@774466}   # first start only, when no users exist
+      demo-users: ${DEMO_USERS:true}   # seeds Angular login presets; set false in production

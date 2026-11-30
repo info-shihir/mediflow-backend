@@ -2,9 +2,9 @@ services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: secure
-      POSTGRES_USER: secure
-      POSTGRES_PASSWORD: secure
+      POSTGRES_DB: mediflow
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
 volumes:

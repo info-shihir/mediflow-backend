@@ -7,13 +7,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-/** First start only: creates the initial admin from env, so no default password ever exists in code or SQL. */
+/**
+ * Ensures the bootstrap admin exists. Runs before {@link BootstrapDemoUsers}.
+ * Creates {@code admin} only when that username is missing (safe on every restart).
+ */
 @Component
+@Order(1)
 class BootstrapAdmin implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(BootstrapAdmin.class);
@@ -37,12 +42,18 @@ class BootstrapAdmin implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         var cfg = props.bootstrap();
-        if (users.count() > 0 || !StringUtils.hasText(cfg.adminPassword())) return;
+        if (!StringUtils.hasText(cfg.adminPassword())) {
+            return;
+        }
+        if (users.existsByUsernameIgnoreCase(cfg.adminUsername())) {
+            return;
+        }
 
         policy.validate(cfg.adminPassword(), cfg.adminUsername());
         var admin = new UserAccount(cfg.adminUsername(), encoder.encode(cfg.adminPassword()));
         admin.replaceRoles(Set.of(roles.findByName("ADMIN").orElseThrow()));
         users.save(admin);
-        log.info("Bootstrap admin '{}' created. Remove BOOTSTRAP_ADMIN_PASSWORD from the environment.", admin.getUsername());
+        log.info("Bootstrap admin '{}' created. Remove BOOTSTRAP_ADMIN_PASSWORD from the environment once set.",
+            admin.getUsername());
     }
 }

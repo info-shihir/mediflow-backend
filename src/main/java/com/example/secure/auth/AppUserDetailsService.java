@@ -10,20 +10,17 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Roles become ROLE_X authorities; each role's permissions become plain "resource:action" authorities. */
 @Service
+@RequiredArgsConstructor
 class AppUserDetailsService implements UserDetailsService {
 
     private final UserRepository users;
     private final Clock clock;
-
-    AppUserDetailsService(UserRepository users, Clock clock) {
-        this.users = users;
-        this.clock = clock;
-    }
 
     @Override
     @Transactional(readOnly = true)

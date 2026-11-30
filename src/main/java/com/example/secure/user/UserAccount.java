@@ -28,6 +28,21 @@ public class UserAccount {
     private int failedAttempts;
     private Instant lockedUntil;
 
+    @Column(name = "employee_id")
+    private Long employeeId;
+
+    @Column(length = 4)
+    private String pin;
+
+    @Column(name = "two_factor_enabled", nullable = false)
+    private boolean twoFactorEnabled = false;
+
+    @Column(name = "avatar_bg", length = 20)
+    private String avatarBg;
+
+    @Column(length = 120)
+    private String shift;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "user_roles",
         joinColumns = @JoinColumn(name = "user_id"),
@@ -68,10 +83,29 @@ public class UserAccount {
         roles.addAll(newRoles);
     }
 
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.failedAttempts = 0;
+        this.lockedUntil = null;
+    }
+
     public Long getId() { return id; }
     public String getUsername() { return username; }
+    public void setUsername(String username) {
+        this.username = username.toLowerCase(Locale.ROOT);
+    }
     public String getPasswordHash() { return passwordHash; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    public Long getEmployeeId() { return employeeId; }
+    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
+    public String getPin() { return pin; }
+    public void setPin(String pin) { this.pin = pin; }
+    public boolean isTwoFactorEnabled() { return twoFactorEnabled; }
+    public void setTwoFactorEnabled(boolean twoFactorEnabled) { this.twoFactorEnabled = twoFactorEnabled; }
+    public String getAvatarBg() { return avatarBg; }
+    public void setAvatarBg(String avatarBg) { this.avatarBg = avatarBg; }
+    public String getShift() { return shift; }
+    public void setShift(String shift) { this.shift = shift; }
     public Set<Role> getRoles() { return roles; }
 }

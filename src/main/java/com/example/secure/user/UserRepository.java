@@ -17,6 +17,8 @@ public interface UserRepository extends JpaRepository<UserAccount, Long> {
 
     boolean existsByUsernameIgnoreCase(String username);
 
+    boolean existsByEmployeeId(Long employeeId);
+
     /** Row lock => concurrent failed logins cannot race past the lockout threshold. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from UserAccount u where lower(u.username) = lower(:username)")

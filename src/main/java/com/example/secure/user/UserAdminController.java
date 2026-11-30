@@ -2,6 +2,7 @@ package com.example.secure.user;
 
 import com.example.secure.user.UserDtos.*;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
@@ -12,13 +13,10 @@ import org.springframework.web.bind.annotation.*;
 /** Thin: authorize, delegate, return. All rules live in UserAdminService. */
 @RestController
 @RequestMapping("/api/admin/users")
+@RequiredArgsConstructor
 public class UserAdminController {
 
     private final UserAdminService service;
-
-    public UserAdminController(UserAdminService service) {
-        this.service = service;
-    }
 
     @GetMapping
     @PreAuthorize("hasPermission('User', 'read')")
@@ -30,7 +28,7 @@ public class UserAdminController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasPermission('User', 'create')")
     public UserView create(@Valid @RequestBody CreateUser req, Authentication actor) {
-        return service.create(req.username(), req.password(), req.roles(), actor);
+        return service.create(req.employeeId(), req.password(), req.roles(), actor);
     }
 
     @PutMapping("/{id}/roles")
@@ -43,6 +41,18 @@ public class UserAdminController {
     @PreAuthorize("hasPermission('User', 'update')")
     public UserView setEnabled(@PathVariable Long id, @RequestBody SetEnabled req, Authentication actor) {
         return service.setEnabled(id, req.enabled(), actor);
+    }
+
+    @PutMapping("/{id}/password")
+    @PreAuthorize("hasPermission('User', 'update')")
+    public UserView resetPassword(@PathVariable Long id, @Valid @RequestBody ResetPassword req, Authentication actor) {
+        return service.resetPassword(id, req.password(), actor);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasPermission('User', 'update')")
+    public UserView update(@PathVariable Long id, @Valid @RequestBody UpdateUser req, Authentication actor) {
+        return service.update(id, req.employeeId(), req.roles(), req.enabled(), req.password(), actor);
     }
 
     @DeleteMapping("/{id}/sessions")
