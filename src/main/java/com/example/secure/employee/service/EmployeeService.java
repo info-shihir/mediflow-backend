@@ -50,6 +50,14 @@ public class EmployeeService {
         return employeeMapper.toResponse(entity);
     }
 
+    @Transactional
+    public void delete(Long id) {
+        Employee entity = employeeValidatorService.ifFoundByIdReturnElseThrow(id);
+        entity.setEnabled(false);
+        entity.setStatus("Inactive");
+        employeeCommand.updateAndReturn(entity);
+    }
+
     @Transactional(readOnly = true)
     public Page<EmployeeResponse> searchPage(EmployeeSearchDto searchDto) {
         Page<Employee> page = employeeQueryService.searchPage(searchDto);

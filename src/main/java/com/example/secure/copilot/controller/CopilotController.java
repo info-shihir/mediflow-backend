@@ -22,7 +22,7 @@ public class CopilotController {
     private final CopilotService copilotService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Copilot', 'use')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Copilot', 'use')")
     public ResponseEntity<ApiResponse<CopilotChatResponse>> chat(@RequestBody CopilotChatDto dto) {
         return responseFactory.getResponse(copilotService.chat(dto));
     }

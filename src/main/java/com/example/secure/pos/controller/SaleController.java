@@ -25,25 +25,25 @@ public class SaleController {
     private final SaleService saleService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Sale', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Sale', 'create')")
     public ResponseEntity<ApiResponse<SaleResponse>> save(@RequestBody SaleDto dto) {
         return responseFactory.saveResponse("Sale completed successfully.", saleService.save(dto));
     }
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Sale', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Sale', 'read')")
     public ResponseEntity<ApiResponse<Page<SaleResponse>>> searchPage(@RequestBody SaleSearchDto searchDto) {
         return responseFactory.getResponse(saleService.searchPage(searchDto));
     }
 
     @PostMapping("/search-list")
-    @PreAuthorize("hasPermission('Sale', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Sale', 'read')")
     public ResponseEntity<ApiResponse<List<SaleResponse>>> searchList(@RequestBody SaleSearchDto searchDto) {
         return responseFactory.getResponse(saleService.searchList(searchDto));
     }
 
     @PostMapping("/search-term")
-    @PreAuthorize("hasPermission('Sale', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Sale', 'read')")
     public ResponseEntity<ApiResponse<List<SaleResponse>>> searchTerm(@RequestBody SaleSearchDto searchDto) {
         return responseFactory.getResponse(saleService.searchTerm(searchDto));
     }

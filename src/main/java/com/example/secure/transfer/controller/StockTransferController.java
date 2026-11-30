@@ -26,33 +26,33 @@ public class StockTransferController {
     private final StockTransferService stockTransferService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Transfer', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Transfer', 'create')")
     public ResponseEntity<ApiResponse<StockTransferResponse>> save(@RequestBody StockTransferDto dto) {
         return responseFactory.saveResponse("Stock transfer created.", stockTransferService.save(dto));
     }
 
     @PostMapping("/receive")
-    @PreAuthorize("hasPermission('Transfer', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Transfer', 'update')")
     public ResponseEntity<ApiResponse<StockTransferResponse>> receive(@RequestBody TransferReceiveDto dto) {
         return responseFactory.updateResponse("Stock transfer received.", stockTransferService.receive(dto));
     }
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Transfer', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Transfer', 'read')")
     public ResponseEntity<ApiResponse<Page<StockTransferResponse>>> searchPage(
         @RequestBody StockTransferSearchDto searchDto) {
         return responseFactory.getResponse(stockTransferService.searchPage(searchDto));
     }
 
     @PostMapping("/search-list")
-    @PreAuthorize("hasPermission('Transfer', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Transfer', 'read')")
     public ResponseEntity<ApiResponse<List<StockTransferResponse>>> searchList(
         @RequestBody StockTransferSearchDto searchDto) {
         return responseFactory.getResponse(stockTransferService.searchList(searchDto));
     }
 
     @PostMapping("/search-term")
-    @PreAuthorize("hasPermission('Transfer', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Transfer', 'read')")
     public ResponseEntity<ApiResponse<List<StockTransferResponse>>> searchTerm(
         @RequestBody StockTransferSearchDto searchDto) {
         return responseFactory.getResponse(stockTransferService.searchTerm(searchDto));

@@ -17,22 +17,22 @@ public class RoleAdminController {
     private final RoleAdminService service;
 
     @GetMapping("/roles")
-    @PreAuthorize("hasPermission('Role', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Role', 'read')")
     public List<RoleView> roles() { return service.listRoles(); }
 
     @GetMapping("/permissions")
-    @PreAuthorize("hasPermission('Role', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Role', 'read')")
     public List<PermissionView> permissions() { return service.listPermissions(); }
 
     @PostMapping("/roles")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasPermission('Role', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Role', 'create')")
     public RoleView create(@Valid @RequestBody CreateRole req, Authentication actor) {
         return service.create(req.name(), req.permissions(), actor);
     }
 
     @PutMapping("/roles/{id}/permissions")
-    @PreAuthorize("hasPermission('Role', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Role', 'update')")
     public RoleView setPermissions(@PathVariable Long id, @Valid @RequestBody SetPermissions req, Authentication actor) {
         return service.setPermissions(id, req.permissions(), actor);
     }

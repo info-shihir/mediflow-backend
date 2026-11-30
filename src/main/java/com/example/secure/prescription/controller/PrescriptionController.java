@@ -27,39 +27,39 @@ public class PrescriptionController {
     private final PrescriptionService prescriptionService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Prescription', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Prescription', 'create')")
     public ResponseEntity<ApiResponse<PrescriptionResponse>> save(@RequestBody PrescriptionDto dto) {
         return responseFactory.saveResponse("Prescription registered successfully.", prescriptionService.save(dto));
     }
 
     @PostMapping("/review")
-    @PreAuthorize("hasPermission('Prescription', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Prescription', 'update')")
     public ResponseEntity<ApiResponse<PrescriptionResponse>> review(@RequestBody PrescriptionReviewDto dto) {
         return responseFactory.updateResponse("Prescription review updated.", prescriptionService.review(dto));
     }
 
     @PostMapping("/dispense")
-    @PreAuthorize("hasPermission('Prescription', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Prescription', 'update')")
     public ResponseEntity<ApiResponse<PrescriptionResponse>> dispense(@RequestBody PrescriptionDispenseDto dto) {
         return responseFactory.updateResponse("Prescription dispensed.", prescriptionService.dispense(dto));
     }
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Prescription', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Prescription', 'read')")
     public ResponseEntity<ApiResponse<Page<PrescriptionResponse>>> searchPage(
         @RequestBody PrescriptionSearchDto searchDto) {
         return responseFactory.getResponse(prescriptionService.searchPage(searchDto));
     }
 
     @PostMapping("/search-list")
-    @PreAuthorize("hasPermission('Prescription', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Prescription', 'read')")
     public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> searchList(
         @RequestBody PrescriptionSearchDto searchDto) {
         return responseFactory.getResponse(prescriptionService.searchList(searchDto));
     }
 
     @PostMapping("/search-term")
-    @PreAuthorize("hasPermission('Prescription', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Prescription', 'read')")
     public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> searchTerm(
         @RequestBody PrescriptionSearchDto searchDto) {
         return responseFactory.getResponse(prescriptionService.searchTerm(searchDto));

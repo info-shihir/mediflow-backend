@@ -29,7 +29,7 @@ public class OpsAuditController {
     private final OpsAuditMapper opsAuditMapper;
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Ops_audit', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Ops_audit', 'read')")
     public ResponseEntity<ApiResponse<Page<OpsAuditResponse>>> searchPage(@RequestBody OpsAuditSearchDto searchDto) {
         Page<OpsAuditLog> page = opsAuditQueryService.searchPage(searchDto);
         List<OpsAuditResponse> content = page.getContent().stream()
@@ -40,7 +40,7 @@ public class OpsAuditController {
     }
 
     @PostMapping("/search-list")
-    @PreAuthorize("hasPermission('Ops_audit', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Ops_audit', 'read')")
     public ResponseEntity<ApiResponse<List<OpsAuditResponse>>> searchList(@RequestBody OpsAuditSearchDto searchDto) {
         List<OpsAuditResponse> list = opsAuditQueryService.searchList(searchDto).stream()
             .map(opsAuditMapper::toResponse)

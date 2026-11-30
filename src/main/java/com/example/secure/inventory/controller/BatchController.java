@@ -28,38 +28,38 @@ public class BatchController {
     private final BatchService batchService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Batch', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Batch', 'create')")
     public ResponseEntity<ApiResponse<BatchResponse>> save(@RequestBody BatchDto dto) {
         return responseFactory.saveResponse("Batch saved successfully.", batchService.save(dto));
     }
 
     @PutMapping
-    @PreAuthorize("hasPermission('Batch', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Batch', 'update')")
     public ResponseEntity<ApiResponse<BatchResponse>> update(@RequestBody BatchDto dto) {
         return responseFactory.updateResponse("Batch updated successfully.", batchService.update(dto));
     }
 
     @DeleteMapping
-    @PreAuthorize("hasPermission('Batch', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Batch', 'update')")
     public ResponseEntity<ApiResponse<String>> delete(@RequestParam Long id) {
         batchService.delete(id);
         return responseFactory.deleteResponse();
     }
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Batch', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Batch', 'read')")
     public ResponseEntity<ApiResponse<Page<BatchResponse>>> searchPage(@RequestBody BatchSearchDto searchDto) {
         return responseFactory.getResponse(batchService.searchPage(searchDto));
     }
 
     @PostMapping("/search-list")
-    @PreAuthorize("hasPermission('Batch', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Batch', 'read')")
     public ResponseEntity<ApiResponse<List<BatchResponse>>> searchList(@RequestBody BatchSearchDto searchDto) {
         return responseFactory.getResponse(batchService.searchList(searchDto));
     }
 
     @PostMapping("/search-term")
-    @PreAuthorize("hasPermission('Batch', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Batch', 'read')")
     public ResponseEntity<ApiResponse<List<BatchResponse>>> searchTerm(@RequestBody BatchSearchDto searchDto) {
         return responseFactory.getResponse(batchService.searchTerm(searchDto));
     }

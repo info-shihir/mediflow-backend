@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
  * Backs every hasPermission(...) expression.
  *   hasPermission('Order','read')           -> does the user hold "order:read"?
  *   hasPermission(#id,'Order','update')     -> holds "order:update" AND the Order policy allows this id.
+ * Combine with hasRole / hasAnyRole in @PreAuthorize, e.g.:
+ *   hasRole('ADMIN') or hasPermission('Order','read')
  * Deny by default.
  */
 @Component

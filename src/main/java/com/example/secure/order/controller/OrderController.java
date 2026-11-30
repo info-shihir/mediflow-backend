@@ -29,26 +29,26 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Order', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Order', 'create')")
     public ResponseEntity<ApiResponse<OrderResponse>> save(@Valid @RequestBody OrderDto dto, Authentication auth) {
         return responseFactory.saveResponse("Order created successfully.", orderService.save(dto, auth));
     }
 
     @PutMapping
-    @PreAuthorize("hasPermission(#dto.id, 'Order', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission(#dto.id, 'Order', 'update')")
     public ResponseEntity<ApiResponse<OrderResponse>> update(@RequestBody OrderDto dto) {
         return responseFactory.updateResponse("Order updated successfully.", orderService.update(dto.getId(), dto));
     }
 
     @DeleteMapping
-    @PreAuthorize("hasPermission(#id, 'Order', 'delete')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission(#id, 'Order', 'delete')")
     public ResponseEntity<ApiResponse<String>> delete(@RequestParam Long id) {
         orderService.delete(id);
         return responseFactory.deleteResponse();
     }
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Order', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Order', 'read')")
     public ResponseEntity<ApiResponse<Page<OrderResponse>>> searchPage(
         @RequestBody OrderSearchDto searchDto,
         Authentication auth) {

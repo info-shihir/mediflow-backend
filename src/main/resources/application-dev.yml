@@ -1,0 +1,15 @@
+# Activate with: --spring.profiles.active=dev
+# or SPRING_PROFILES_ACTIVE=dev
+
+spring:
+  devtools:
+    restart:
+      enabled: true
+      # Avoid noisy restarts when only Flyway/SQL or templates change
+      exclude: static/**,public/**,templates/**,META-INF/maven/**,META-INF/resources/**
+    livereload:
+      enabled: false
+
+logging:
+  level:
+    org.springframework.boot.devtools: INFO

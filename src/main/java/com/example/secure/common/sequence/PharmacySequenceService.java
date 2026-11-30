@@ -40,6 +40,10 @@ public class PharmacySequenceService {
         return "EMP-" + String.format("%04d", next("employee"));
     }
 
+    public String nextBranchCode() {
+        return "BR-" + String.format("%04d", next("branch"));
+    }
+
     private long next(String name) {
         PharmacySequence seq = sequences.findForUpdate(name)
             .orElseThrow(() -> new UserInformException("Sequence not found: " + name));

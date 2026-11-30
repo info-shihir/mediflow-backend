@@ -14,7 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Roles become ROLE_X authorities; each role's permissions become plain "resource:action" authorities. */
+/**
+ * Roles become ROLE_X authorities (for hasRole / hasAnyRole);
+ * each role's permissions become plain "resource:action" authorities (for hasPermission).
+ */
 @Service
 @RequiredArgsConstructor
 class AppUserDetailsService implements UserDetailsService {

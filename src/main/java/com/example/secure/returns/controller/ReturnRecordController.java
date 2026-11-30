@@ -26,33 +26,33 @@ public class ReturnRecordController {
     private final ReturnRecordService returnRecordService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Return', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Return', 'create')")
     public ResponseEntity<ApiResponse<ReturnRecordResponse>> save(@RequestBody ReturnRecordDto dto) {
         return responseFactory.saveResponse("Return record submitted.", returnRecordService.save(dto));
     }
 
     @PostMapping("/status")
-    @PreAuthorize("hasPermission('Return', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Return', 'update')")
     public ResponseEntity<ApiResponse<ReturnRecordResponse>> updateStatus(@RequestBody ReturnStatusDto dto) {
         return responseFactory.updateResponse("Return status updated.", returnRecordService.updateStatus(dto));
     }
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Return', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Return', 'read')")
     public ResponseEntity<ApiResponse<Page<ReturnRecordResponse>>> searchPage(
         @RequestBody ReturnRecordSearchDto searchDto) {
         return responseFactory.getResponse(returnRecordService.searchPage(searchDto));
     }
 
     @PostMapping("/search-list")
-    @PreAuthorize("hasPermission('Return', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Return', 'read')")
     public ResponseEntity<ApiResponse<List<ReturnRecordResponse>>> searchList(
         @RequestBody ReturnRecordSearchDto searchDto) {
         return responseFactory.getResponse(returnRecordService.searchList(searchDto));
     }
 
     @PostMapping("/search-term")
-    @PreAuthorize("hasPermission('Return', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Return', 'read')")
     public ResponseEntity<ApiResponse<List<ReturnRecordResponse>>> searchTerm(
         @RequestBody ReturnRecordSearchDto searchDto) {
         return responseFactory.getResponse(returnRecordService.searchTerm(searchDto));

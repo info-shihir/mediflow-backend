@@ -51,6 +51,14 @@ app:
       max-attempts: 5
       base-duration: 1m
       max-duration: 1h
+    jwt:
+      # Override in production via JWT_SECRET (min 32 chars). Roles are never stored in the token.
+      secret: ${JWT_SECRET:ReplaceThisWithASecureSecretKey1234567890123456}
+      expiration: ${JWT_EXPIRATION:1h}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      login-requests-per-minute: ${RATE_LIMIT_LOGIN:10}
+      api-requests-per-minute: ${RATE_LIMIT_API:300}
     bootstrap:
       admin-username: admin
       admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:mediflow@774466}   # first start only, when no users exist

@@ -26,33 +26,33 @@ public class PurchaseOrderController {
     private final PurchaseOrderService purchaseOrderService;
 
     @PostMapping
-    @PreAuthorize("hasPermission('Purchase', 'create')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Purchase', 'create')")
     public ResponseEntity<ApiResponse<PurchaseOrderResponse>> save(@RequestBody PurchaseOrderDto dto) {
         return responseFactory.saveResponse("Purchase order created.", purchaseOrderService.save(dto));
     }
 
     @PostMapping("/receive")
-    @PreAuthorize("hasPermission('Purchase', 'update')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Purchase', 'update')")
     public ResponseEntity<ApiResponse<PurchaseOrderResponse>> receive(@RequestBody PurchaseReceiveDto dto) {
         return responseFactory.updateResponse("Purchase order received.", purchaseOrderService.receive(dto));
     }
 
     @PostMapping("/search-page")
-    @PreAuthorize("hasPermission('Purchase', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Purchase', 'read')")
     public ResponseEntity<ApiResponse<Page<PurchaseOrderResponse>>> searchPage(
         @RequestBody PurchaseOrderSearchDto searchDto) {
         return responseFactory.getResponse(purchaseOrderService.searchPage(searchDto));
     }
 
     @PostMapping("/search-list")
-    @PreAuthorize("hasPermission('Purchase', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Purchase', 'read')")
     public ResponseEntity<ApiResponse<List<PurchaseOrderResponse>>> searchList(
         @RequestBody PurchaseOrderSearchDto searchDto) {
         return responseFactory.getResponse(purchaseOrderService.searchList(searchDto));
     }
 
     @PostMapping("/search-term")
-    @PreAuthorize("hasPermission('Purchase', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Purchase', 'read')")
     public ResponseEntity<ApiResponse<List<PurchaseOrderResponse>>> searchTerm(
         @RequestBody PurchaseOrderSearchDto searchDto) {
         return responseFactory.getResponse(purchaseOrderService.searchTerm(searchDto));

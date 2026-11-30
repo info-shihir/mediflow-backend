@@ -20,7 +20,7 @@ public class AuditController {
     }
 
     @GetMapping
-    @PreAuthorize("hasPermission('Audit', 'read')")
+    @PreAuthorize("hasRole('ADMIN') or hasPermission('Audit', 'read')")
     public PagedModel<AuditService.AuditView> list(
             @PageableDefault(size = 50, sort = "occurredAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return new PagedModel<>(audit.page(pageable));
