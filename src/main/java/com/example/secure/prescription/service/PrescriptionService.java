@@ -1,7 +1,10 @@
 package com.example.secure.prescription.service;
 
+import com.example.secure.common.audit.AuditActorResolver;
+import com.example.secure.common.exception.UserInformException;
 import com.example.secure.common.sequence.PharmacySequenceService;
 import com.example.secure.opsaudit.service.OpsAuditService;
+import com.example.secure.pharmacysetting.service.PharmacySettingService;
 import com.example.secure.prescription.dto.PrescriptionDispenseDto;
 import com.example.secure.prescription.dto.PrescriptionDto;
 import com.example.secure.prescription.dto.PrescriptionReviewDto;
@@ -15,7 +18,6 @@ import com.example.secure.prescription.service.validator.PrescriptionValidatorSe
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,8 @@ public class PrescriptionService {
     private final PrescriptionQueryService prescriptionQueryService;
     private final PharmacySequenceService sequences;
     private final OpsAuditService opsAuditService;
+    private final AuditActorResolver auditActorResolver;
+    private final PharmacySettingService pharmacySettingService;
 
     @Transactional
     public PrescriptionResponse save(PrescriptionDto dto) {
@@ -40,8 +44,8 @@ public class PrescriptionService {
         entity = prescriptionCommand.saveAndReturn(entity);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Prescription",
             entity.getId(),
             "Registered prescription for " + entity.getPatient()
@@ -65,21 +69,23 @@ public class PrescriptionService {
             rx.setNotes(dto.getNotes());
         }
 
+        prescriptionValidatorService.validateReview(dto, rx);
         String outcome = dto.getOutcome();
         if ("Reviewed".equals(outcome)) {
-            prescriptionValidatorService.validateReview(dto, rx);
             rx.setStatus("Reviewed");
         } else if ("On hold".equals(outcome)) {
             rx.setStatus("On hold");
         } else if ("Pending review".equals(outcome)) {
             rx.setStatus("Pending review");
+        } else {
+            throw new UserInformException("Review outcome must be Reviewed, On hold, or Pending review");
         }
 
         rx = prescriptionCommand.updateAndReturn(rx);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Prescription",
             rx.getId(),
             "Review updated: status set to " + rx.getStatus()
@@ -92,13 +98,14 @@ public class PrescriptionService {
     public PrescriptionResponse dispense(PrescriptionDispenseDto dto) {
         String id = prescriptionValidatorService.requireDispenseId(dto);
         Prescription rx = prescriptionValidatorService.ifFoundByIdReturnElseThrow(id);
-        prescriptionValidatorService.validateDispense(rx);
+        boolean rxVerificationRequired = pharmacySettingService.isRxVerificationRequired();
+        prescriptionValidatorService.validateDispense(rx, rxVerificationRequired);
         rx.setStatus("Dispensed");
         rx = prescriptionCommand.updateAndReturn(rx);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Prescription",
             rx.getId(),
             "Dispensed to patient " + rx.getPatient()
@@ -128,13 +135,5 @@ public class PrescriptionService {
         return prescriptionQueryService.searchTerm(searchDto).stream()
             .map(prescriptionMapper::toResponse)
             .collect(Collectors.toList());
-    }
-
-    private static String auditUsername(String user) {
-        return StringUtils.isNotBlank(user) ? user.trim() : "Alex Smith";
-    }
-
-    private static String auditRole(String role) {
-        return StringUtils.isNotBlank(role) ? role.trim() : "Administrator";
     }
 }

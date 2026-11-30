@@ -33,15 +33,31 @@ public class PrescriptionValidatorService {
 
     public void validateReview(PrescriptionReviewDto dto, Prescription entity) {
         String outcome = dto.getOutcome();
+        if (StringUtils.isBlank(outcome)
+            || (!"Reviewed".equals(outcome)
+                && !"On hold".equals(outcome)
+                && !"Pending review".equals(outcome))) {
+            throw new UserInformException(
+                "Review outcome must be Reviewed, On hold, or Pending review"
+            );
+        }
         if ("Reviewed".equals(outcome) && !entity.allChecksPassed()) {
             throw new UserInformException("All 4 verification checks must pass before marking Reviewed");
         }
     }
 
-    public void validateDispense(Prescription entity) {
-        if (!"Reviewed".equals(entity.getStatus()) || !entity.allChecksPassed()) {
+    public void validateDispense(Prescription entity, boolean rxVerificationRequired) {
+        if (!"Reviewed".equals(entity.getStatus())) {
+            throw new UserInformException("Cannot dispense: prescription must be Reviewed first");
+        }
+        if (rxVerificationRequired && !entity.allChecksPassed()) {
             throw new UserInformException("Cannot dispense: prescription has not completed all clinical checks");
         }
+    }
+
+    /** @deprecated Prefer {@link #validateDispense(Prescription, boolean)} */
+    public void validateDispense(Prescription entity) {
+        validateDispense(entity, true);
     }
 
     public String requireReviewId(PrescriptionReviewDto dto) {

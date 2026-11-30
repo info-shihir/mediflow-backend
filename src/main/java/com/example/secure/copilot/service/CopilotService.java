@@ -24,9 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CopilotService {
 
-    private static final BigDecimal BASELINE_REVENUE = new BigDecimal("24580");
-    private static final long BASELINE_SALES = 86;
-
     private final BatchQueryService batchQueryService;
     private final PrescriptionQueryService prescriptionQueryService;
     private final SaleService saleService;
@@ -42,8 +39,8 @@ public class CopilotService {
         List<Batch> nearExpiry = batchQueryService.findNearExpiry(LocalDate.now().plusDays(180));
         List<Prescription> pendingRx = prescriptionQueryService.findNeedingReview();
 
-        BigDecimal totalRevenue = saleService.revenueTotal().add(BASELINE_REVENUE);
-        long totalSales = saleService.saleCount() + BASELINE_SALES;
+        BigDecimal totalRevenue = saleService.revenueTotal();
+        long totalSales = saleService.saleCount();
 
         String q = message.toLowerCase(Locale.ROOT);
         String reply;

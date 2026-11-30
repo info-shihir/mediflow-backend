@@ -8,6 +8,9 @@ import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -59,20 +62,36 @@ public class SaleQueryService {
     }
 
     public BigDecimal revenueTotal() {
+        return revenueTotalForToday();
+    }
+
+    public BigDecimal revenueTotalForToday() {
+        ZoneId zone = ZoneId.systemDefault();
+        Instant start = LocalDate.now(zone).atStartOfDay(zone).toInstant();
+        Instant end = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant();
         QSale qSale = QSale.sale;
         NumberExpression<BigDecimal> total = qSale.total;
         BigDecimal sum = new JPAQuery<BigDecimal>(entityManager)
             .select(total.sum())
             .from(qSale)
+            .where(qSale.saleDate.goe(start), qSale.saleDate.lt(end))
             .fetchOne();
         return sum != null ? sum : BigDecimal.ZERO;
     }
 
     public long saleCount() {
+        return saleCountForToday();
+    }
+
+    public long saleCountForToday() {
+        ZoneId zone = ZoneId.systemDefault();
+        Instant start = LocalDate.now(zone).atStartOfDay(zone).toInstant();
+        Instant end = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant();
         QSale qSale = QSale.sale;
         Long count = new JPAQuery<Long>(entityManager)
             .select(qSale.count())
             .from(qSale)
+            .where(qSale.saleDate.goe(start), qSale.saleDate.lt(end))
             .fetchOne();
         return count != null ? count : 0L;
     }

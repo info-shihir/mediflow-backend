@@ -28,8 +28,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+        // AnonymousAuthenticationToken reports isAuthenticated()==true; still allow JWT.
         Authentication existing = SecurityContextHolder.getContext().getAuthentication();
-        if (existing == null || !existing.isAuthenticated()) {
+        boolean hasRealUser =
+                existing != null
+                        && existing.isAuthenticated()
+                        && !(existing instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
+        if (!hasRealUser) {
             String header = request.getHeader(HttpHeaders.AUTHORIZATION);
             if (header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)) {
                 String token = header.substring(7).trim();

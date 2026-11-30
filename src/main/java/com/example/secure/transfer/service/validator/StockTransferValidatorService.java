@@ -23,14 +23,26 @@ public class StockTransferValidatorService {
     }
 
     public void validateCreate(StockTransferDto dto) {
-        if (dto != null && StringUtils.isNotBlank(dto.getFrom()) && dto.getFrom().equals(dto.getTo())) {
+        if (dto == null
+            || StringUtils.isBlank(dto.getSku())
+            || StringUtils.isBlank(dto.getBatch())
+            || StringUtils.isBlank(dto.getFrom())
+            || StringUtils.isBlank(dto.getTo())) {
+            throw new UserInformException("SKU, batch, source, and destination are required");
+        }
+        if (dto.getFrom().equals(dto.getTo())) {
             throw new UserInformException("Source and destination branches must differ");
+        }
+        if (dto.getQty() == null || dto.getQty() <= 0) {
+            throw new UserInformException("Transfer quantity must be greater than zero");
         }
     }
 
     public void validateReceive(StockTransfer transfer) {
-        if ("Received".equals(transfer.getStatus())) {
-            throw new UserInformException("Already marked received");
+        if (!"In transit".equals(transfer.getStatus())) {
+            throw new UserInformException(
+                "Only transfers in transit can be received (current status: " + transfer.getStatus() + ")"
+            );
         }
     }
 

@@ -38,6 +38,11 @@ server:
     include-stacktrace: never
     include-binding-errors: never
 
+logging:
+  level:
+    com.example.secure: INFO          # all project controllers/services at INFO
+    org.springframework.web.servlet.DispatcherServlet: DEBUG  # logs every request + response status
+
 management:
   endpoints:
     web:

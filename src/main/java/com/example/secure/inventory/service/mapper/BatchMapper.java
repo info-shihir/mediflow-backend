@@ -14,7 +14,9 @@ public class BatchMapper {
 
     public Batch toEntity(BatchDto dto) {
         Batch entity = new Batch();
-        BeanUtils.copyProperties(dto, entity, "batch", "reorder", "expiry", "user", "role");
+        // Exclude stock (Integer -> primitive int) so null stock does not throw on create;
+        // BatchService.applyCreateDefaults sets stock and other defaults.
+        BeanUtils.copyProperties(dto, entity, "batch", "reorder", "expiry", "user", "role", "stock");
         if (StringUtils.isNotBlank(dto.getBatch())) {
             entity.setBatchNo(dto.getBatch().trim());
         }

@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,4 +43,8 @@ public class StockTransfer extends Auditable {
     private long batchId;
 
     private String notes;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
 }

@@ -1,5 +1,6 @@
 package com.example.secure.transfer.service;
 
+import com.example.secure.common.audit.AuditActorResolver;
 import com.example.secure.common.exception.UserInformException;
 import com.example.secure.common.sequence.PharmacySequenceService;
 import com.example.secure.inventory.entity.Batch;
@@ -20,7 +21,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
@@ -39,6 +39,7 @@ public class StockTransferService {
     private final BatchCommand batchCommand;
     private final PharmacySequenceService sequences;
     private final OpsAuditService opsAuditService;
+    private final AuditActorResolver auditActorResolver;
 
     @Transactional
     public StockTransferResponse save(StockTransferDto dto) {
@@ -50,7 +51,7 @@ public class StockTransferService {
                 "Batch " + dto.getBatch() + " not found at source branch " + dto.getFrom()
             ));
 
-        int transferQty = Math.max(1, dto.getQty() != null ? dto.getQty() : 1);
+        int transferQty = dto.getQty();
         if (sourceBatch.getStock() < transferQty) {
             throw new UserInformException(
                 "Insufficient stock at source branch. Available: " + sourceBatch.getStock()
@@ -72,8 +73,8 @@ public class StockTransferService {
         entity = stockTransferCommand.saveAndReturn(entity);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Branch",
             entity.getId(),
             "Staged transfer: " + transferQty + " units of " + entity.getMedicine()
@@ -106,8 +107,8 @@ public class StockTransferService {
         tr = stockTransferCommand.updateAndReturn(tr);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Branch",
             tr.getId(),
             "Received transfer " + tr.getQty() + " units at " + tr.getToBranch()
@@ -139,11 +140,4 @@ public class StockTransferService {
             .collect(Collectors.toList());
     }
 
-    private static String auditUsername(String user) {
-        return StringUtils.isNotBlank(user) ? user.trim() : "Alex Smith";
-    }
-
-    private static String auditRole(String role) {
-        return StringUtils.isNotBlank(role) ? role.trim() : "Administrator";
-    }
 }

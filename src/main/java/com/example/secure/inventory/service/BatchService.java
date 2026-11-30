@@ -1,5 +1,6 @@
 package com.example.secure.inventory.service;
 
+import com.example.secure.common.audit.AuditActorResolver;
 import com.example.secure.common.sequence.PharmacySequenceService;
 import com.example.secure.inventory.dto.BatchDto;
 import com.example.secure.inventory.dto.BatchSearchDto;
@@ -17,7 +18,6 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
@@ -38,6 +38,7 @@ public class BatchService {
     private final BatchQueryService batchQueryService;
     private final PharmacySequenceService sequences;
     private final OpsAuditService opsAuditService;
+    private final AuditActorResolver auditActorResolver;
 
     @Transactional
     public BatchResponse save(BatchDto dto) {
@@ -47,9 +48,11 @@ public class BatchService {
         applyCreateDefaults(entity, dto);
         entity = batchCommand.saveAndReturn(entity);
 
-        String username = auditUsername(dto.getUser());
-        String role = auditRole(dto.getRole());
-        opsAuditService.log(username, role, "Inventory", "Batch " + entity.getBatchNo(),
+        opsAuditService.log(
+            auditActorResolver.username(),
+            auditActorResolver.role(),
+            "Inventory",
+            "Batch " + entity.getBatchNo(),
             "Added " + entity.getMedicine() + " (" + entity.getStock() + " units at " + entity.getBranch() + ")");
 
         return batchMapper.toResponse(entity);
@@ -58,13 +61,16 @@ public class BatchService {
     @Transactional
     public BatchResponse update(BatchDto dto) {
         Objects.requireNonNull(dto.getId());
+        batchValidatorService.validateUpdate(dto);
         Batch entity = batchValidatorService.ifFoundByIdReturnElseThrow(dto.getId());
         mergeUpdate(dto, entity);
         entity = batchCommand.updateAndReturn(entity);
 
-        String username = auditUsername(dto.getUser());
-        String role = auditRole(dto.getRole());
-        opsAuditService.log(username, role, "Inventory", "Batch " + entity.getBatchNo(),
+        opsAuditService.log(
+            auditActorResolver.username(),
+            auditActorResolver.role(),
+            "Inventory",
+            "Batch " + entity.getBatchNo(),
             "Updated inventory parameters (Stock: " + entity.getStock() + ", Price: ৳" + entity.getPrice() + ")");
 
         return batchMapper.toResponse(entity);
@@ -146,11 +152,29 @@ public class BatchService {
         if (dto.getEnabled() != null) {
             entity.setEnabled(dto.getEnabled());
         }
-        BeanUtils.copyProperties(dto, entity,
-            "id", "batch", "reorder", "expiry", "user", "role",
-            "medicine", "generic", "sku", "barcode", "category", "supplier", "emoji");
         if (StringUtils.isNotBlank(dto.getBatch())) {
             entity.setBatchNo(dto.getBatch().trim());
+        }
+        if (StringUtils.isNotBlank(dto.getMedicine())) {
+            entity.setMedicine(dto.getMedicine().trim());
+        }
+        if (dto.getGeneric() != null) {
+            entity.setGeneric(trimOrEmpty(dto.getGeneric()));
+        }
+        if (StringUtils.isNotBlank(dto.getSku())) {
+            entity.setSku(dto.getSku().trim());
+        }
+        if (dto.getBarcode() != null) {
+            entity.setBarcode(trimOrEmpty(dto.getBarcode()));
+        }
+        if (StringUtils.isNotBlank(dto.getCategory())) {
+            entity.setCategory(dto.getCategory().trim());
+        }
+        if (StringUtils.isNotBlank(dto.getSupplier())) {
+            entity.setSupplier(dto.getSupplier().trim());
+        }
+        if (StringUtils.isNotBlank(dto.getEmoji())) {
+            entity.setEmoji(dto.getEmoji().trim());
         }
     }
 
@@ -172,11 +196,4 @@ public class BatchService {
         return LocalDate.parse(value.trim());
     }
 
-    private static String auditUsername(String user) {
-        return StringUtils.isNotBlank(user) ? user.trim() : "Alex Smith";
-    }
-
-    private static String auditRole(String role) {
-        return StringUtils.isNotBlank(role) ? role.trim() : "Administrator";
-    }
 }

@@ -23,6 +23,26 @@ public class PharmacySettingService {
         return toResponse(requireSettings());
     }
 
+    @Transactional(readOnly = true)
+    public PharmacySetting requireCurrent() {
+        return requireSettings();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isLowStockAlertsEnabled() {
+        return Boolean.TRUE.equals(requireSettings().getLowStockAlerts());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isExpiryAlertsEnabled() {
+        return Boolean.TRUE.equals(requireSettings().getExpiryAlerts());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRxVerificationRequired() {
+        return Boolean.TRUE.equals(requireSettings().getRxVerificationRequired());
+    }
+
     @Transactional
     public PharmacySettingResponse update(PharmacySettingDto dto) {
         if (dto == null || StringUtils.isBlank(dto.getName())) {

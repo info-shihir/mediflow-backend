@@ -39,6 +39,18 @@ public class PurchaseOrderMapper {
         }
     }
 
+    public List<PurchaseLineDto> deserializeLines(String json) {
+        try {
+            if (json == null || json.isBlank() || "[]".equals(json)) {
+                return Collections.emptyList();
+            }
+            List<PurchaseLineDto> parsed = objectMapper.readValue(json, new TypeReference<>() {});
+            return parsed != null ? parsed : Collections.emptyList();
+        } catch (Exception e) {
+            throw new com.example.secure.common.exception.UserInformException("Invalid purchase order lines");
+        }
+    }
+
     private List<PurchaseLineResponse> parseLines(String json) {
         try {
             if (json == null || json.isBlank() || "[]".equals(json)) {

@@ -1,5 +1,6 @@
 package com.example.secure.pos.service;
 
+import com.example.secure.common.audit.AuditActorResolver;
 import com.example.secure.common.exception.UserInformException;
 import com.example.secure.common.sequence.PharmacySequenceService;
 import com.example.secure.common.util.PharmacyFormats;
@@ -42,15 +43,17 @@ public class SaleService {
     private final BatchCommand batchCommand;
     private final PharmacySequenceService sequences;
     private final OpsAuditService opsAuditService;
+    private final AuditActorResolver auditActorResolver;
 
     @Transactional
     public SaleResponse save(SaleDto dto) {
         saleValidatorService.validateCreate(dto);
 
         List<SaleItemResponse> allocatedItems = new ArrayList<>();
+        String branch = StringUtils.isNotBlank(dto.getBranch()) ? dto.getBranch().trim() : null;
         for (SaleCartItemDto item : dto.getItems()) {
-            int requiredQty = item.getQty() > 0 ? item.getQty() : 1;
-            List<Batch> matching = batchQueryService.findAvailableBySkuFefo(item.getSku());
+            int requiredQty = item.getQty();
+            List<Batch> matching = batchQueryService.findAvailableBySkuFefo(item.getSku(), branch);
             int totalAvailable = matching.stream().mapToInt(Batch::getStock).sum();
             if (totalAvailable < requiredQty) {
                 throw new UserInformException(
@@ -77,9 +80,9 @@ public class SaleService {
                 remaining -= take;
             }
 
-            BigDecimal price = item.getPrice() != null ? item.getPrice() : BigDecimal.ZERO;
+            BigDecimal price = item.getPrice();
             allocatedItems.add(saleMapper.toItemResponse(
-                item.getName(), item.getSku(), item.getQty(), price, allocList
+                item.getName(), item.getSku(), requiredQty, price, allocList
             ));
         }
 
@@ -102,8 +105,8 @@ public class SaleService {
         entity = saleCommand.saveAndReturn(entity);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Sale",
             entity.getId(),
             allocatedItems.size() + " items total ৳ " + String.format("%.2f", total) + " (" + entity.getPayment() + ")"
@@ -145,11 +148,4 @@ public class SaleService {
             .collect(Collectors.toList());
     }
 
-    private static String auditUsername(String user) {
-        return StringUtils.isNotBlank(user) ? user.trim() : "Alex Smith";
-    }
-
-    private static String auditRole(String role) {
-        return StringUtils.isNotBlank(role) ? role.trim() : "Administrator";
-    }
 }

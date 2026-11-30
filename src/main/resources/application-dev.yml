@@ -13,3 +13,5 @@ spring:
 logging:
   level:
     org.springframework.boot.devtools: INFO
+    org.springframework.web.servlet.DispatcherServlet: DEBUG   # logs every request + handler matched
+    com.example.secure: DEBUG                                   # all project classes at DEBUG

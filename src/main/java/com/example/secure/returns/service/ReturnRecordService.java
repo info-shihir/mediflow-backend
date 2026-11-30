@@ -1,5 +1,6 @@
 package com.example.secure.returns.service;
 
+import com.example.secure.common.audit.AuditActorResolver;
 import com.example.secure.common.sequence.PharmacySequenceService;
 import com.example.secure.opsaudit.service.OpsAuditService;
 import com.example.secure.returns.dto.ReturnRecordDto;
@@ -31,6 +32,7 @@ public class ReturnRecordService {
     private final ReturnRecordQueryService returnRecordQueryService;
     private final PharmacySequenceService sequences;
     private final OpsAuditService opsAuditService;
+    private final AuditActorResolver auditActorResolver;
 
     @Transactional
     public ReturnRecordResponse save(ReturnRecordDto dto) {
@@ -48,8 +50,8 @@ public class ReturnRecordService {
         entity = returnRecordCommand.saveAndReturn(entity);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Returns",
             entity.getId(),
             "Submitted return request for ৳ " + String.format("%.2f", amount) + " (" + entity.getReason() + ")"
@@ -67,8 +69,8 @@ public class ReturnRecordService {
         ret = returnRecordCommand.updateAndReturn(ret);
 
         opsAuditService.log(
-            auditUsername(dto.getUser()),
-            auditRole(dto.getRole()),
+            auditActorResolver.username(),
+            auditActorResolver.role(),
             "Returns",
             ret.getId(),
             "Return record set to " + dto.getStatus() + " for " + ret.getItem()
@@ -98,13 +100,5 @@ public class ReturnRecordService {
         return returnRecordQueryService.searchTerm(searchDto).stream()
             .map(returnRecordMapper::toResponse)
             .collect(Collectors.toList());
-    }
-
-    private static String auditUsername(String user) {
-        return StringUtils.isNotBlank(user) ? user.trim() : "Alex Smith";
-    }
-
-    private static String auditRole(String role) {
-        return StringUtils.isNotBlank(role) ? role.trim() : "Administrator";
     }
 }

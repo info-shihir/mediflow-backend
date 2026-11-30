@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import lombok.AllArgsConstructor;
@@ -66,6 +67,10 @@ public class Batch extends Auditable {
 
     @Column(nullable = false)
     private String emoji;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     public Batch cloneAtBranch(Long newId, String branch, int stock) {
         return Batch.builder()
