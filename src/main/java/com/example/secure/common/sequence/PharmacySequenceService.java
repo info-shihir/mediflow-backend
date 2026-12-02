@@ -44,6 +44,10 @@ public class PharmacySequenceService {
         return "BR-" + String.format("%04d", next("branch"));
     }
 
+    public String nextCustomerCode() {
+        return "CUS-" + String.format("%04d", next("customer"));
+    }
+
     private long next(String name) {
         PharmacySequence seq = sequences.findForUpdate(name)
             .orElseThrow(() -> new UserInformException("Sequence not found: " + name));

@@ -3,6 +3,7 @@ package com.example.secure.inventory.service.query;
 import com.example.secure.inventory.dto.BatchSearchDto;
 import com.example.secure.inventory.entity.Batch;
 import com.example.secure.inventory.entity.QBatch;
+import com.example.secure.inventory.repository.BatchRepository;
 import com.example.secure.inventory.service.predicate.BatchPredicate;
 import com.example.secure.pharmacysetting.service.PharmacySettingService;
 import com.querydsl.core.BooleanBuilder;
@@ -27,6 +28,11 @@ public class BatchQueryService {
 
     private final EntityManager entityManager;
     private final PharmacySettingService pharmacySettingService;
+    private final BatchRepository batchRepository;
+
+    public Optional<Batch> findById(Long id) {
+        return batchRepository.findById(id);
+    }
 
     public Page<Batch> searchPage(BatchSearchDto searchDto) {
         Pageable pageable = PageRequest.of(searchDto.getPage(), searchDto.getSize());

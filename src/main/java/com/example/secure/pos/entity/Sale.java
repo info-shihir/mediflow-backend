@@ -33,6 +33,9 @@ public class Sale extends Auditable {
     @Column(nullable = false)
     private String customer;
 
+    @Column(name = "customer_id")
+    private Long customerId;
+
     @Column(nullable = false)
     private String payment;
 

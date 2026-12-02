@@ -12,6 +12,7 @@ public class SaleResponse {
     private String id;
     private String date;
     private String customer;
+    private Long customerId;
     private String payment;
     private List<SaleItemResponse> items;
     private BigDecimal subtotal;

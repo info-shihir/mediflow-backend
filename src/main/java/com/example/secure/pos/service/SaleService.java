@@ -15,6 +15,7 @@ import com.example.secure.pos.dto.response.SaleAllocResponse;
 import com.example.secure.pos.dto.response.SaleItemResponse;
 import com.example.secure.pos.dto.response.SaleResponse;
 import com.example.secure.pos.entity.Sale;
+import com.example.secure.pos.hold.service.PosStockHoldService;
 import com.example.secure.pos.service.command.SaleCommand;
 import com.example.secure.pos.service.mapper.SaleMapper;
 import com.example.secure.pos.service.query.SaleQueryService;
@@ -23,6 +24,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -44,17 +47,26 @@ public class SaleService {
     private final PharmacySequenceService sequences;
     private final OpsAuditService opsAuditService;
     private final AuditActorResolver auditActorResolver;
+    private final PosStockHoldService holdService;
 
     @Transactional
     public SaleResponse save(SaleDto dto) {
         saleValidatorService.validateCreate(dto);
+
+        UUID holdToken = null;
+        if (StringUtils.isNotBlank(dto.getHoldToken())) {
+            holdToken = PosStockHoldService.parseToken(dto.getHoldToken());
+        }
+        Map<Long, Integer> heldByOthers = holdService.sumActiveHoldsExcluding(holdToken);
 
         List<SaleItemResponse> allocatedItems = new ArrayList<>();
         String branch = StringUtils.isNotBlank(dto.getBranch()) ? dto.getBranch().trim() : null;
         for (SaleCartItemDto item : dto.getItems()) {
             int requiredQty = item.getQty();
             List<Batch> matching = batchQueryService.findAvailableBySkuFefo(item.getSku(), branch);
-            int totalAvailable = matching.stream().mapToInt(Batch::getStock).sum();
+            int totalAvailable = matching.stream()
+                .mapToInt(b -> Math.max(0, b.getStock() - heldByOthers.getOrDefault(b.getId(), 0)))
+                .sum();
             if (totalAvailable < requiredQty) {
                 throw new UserInformException(
                     "Insufficient stock for " + (StringUtils.isNotBlank(item.getName()) ? item.getName() : item.getSku())
@@ -68,7 +80,11 @@ public class SaleService {
                 if (remaining <= 0) {
                     break;
                 }
-                int take = Math.min(b.getStock(), remaining);
+                int available = Math.max(0, b.getStock() - heldByOthers.getOrDefault(b.getId(), 0));
+                if (available <= 0) {
+                    continue;
+                }
+                int take = Math.min(available, remaining);
                 batchCommand.updateStock(b, b.getStock() - take);
                 allocList.add(saleMapper.toAllocResponse(
                     b.getId(),
@@ -96,6 +112,7 @@ public class SaleService {
             .id(sequences.nextSaleId())
             .saleDate(Instant.now())
             .customer(StringUtils.isNotBlank(dto.getCustomer()) ? dto.getCustomer().trim() : "Walk-in customer")
+            .customerId(dto.getCustomerId())
             .payment(StringUtils.isNotBlank(dto.getPayment()) ? dto.getPayment().trim() : "Cash")
             .subtotal(subtotal)
             .discount(discount)
@@ -103,6 +120,10 @@ public class SaleService {
             .itemsJson(saleMapper.serializeItems(allocatedItems))
             .build();
         entity = saleCommand.saveAndReturn(entity);
+
+        if (holdToken != null) {
+            holdService.clear(holdToken.toString());
+        }
 
         opsAuditService.log(
             auditActorResolver.username(),

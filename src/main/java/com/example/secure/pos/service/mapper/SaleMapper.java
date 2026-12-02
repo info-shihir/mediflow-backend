@@ -24,6 +24,7 @@ public class SaleMapper {
         response.setId(entity.getId());
         response.setDate(PharmacyFormats.saleDate(entity.getSaleDate()));
         response.setCustomer(entity.getCustomer());
+        response.setCustomerId(entity.getCustomerId());
         response.setPayment(entity.getPayment());
         response.setItems(parseItems(entity.getItemsJson()));
         response.setSubtotal(entity.getSubtotal());

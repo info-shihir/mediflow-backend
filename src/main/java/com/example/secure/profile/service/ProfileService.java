@@ -143,7 +143,6 @@ public class ProfileService {
         } else {
             builder.fullName(displayName(user.getUsername()))
                 .email(user.getUsername().contains("@") ? user.getUsername() : null)
-                .branch("Downtown Flagship")
                 .designation(roles.isEmpty() ? "Staff" : roles.iterator().next());
         }
         return builder.build();
